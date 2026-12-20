@@ -108,6 +108,19 @@ h2{font-size:15px;font-weight:600;margin:36px 0 8px}
 .chip.nec{color:var(--nec)}
 .chip.evi{color:var(--evi)}
 .chip.ing{color:var(--hi)}
+.chip.pre{color:var(--mut)}
+.mov .m.pre{color:var(--mut)}
+.mov .c small.debe{color:var(--hi)}
+.mov .c small.ok{color:var(--mut)}
+/* te deben */
+.deben{margin-top:30px}
+.deben h2{margin:0 0 4px;display:flex;justify-content:space-between;gap:10px}
+.deben h2 b{color:var(--hi);font-weight:600}
+.deb{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.deb span{font-weight:500;overflow-wrap:anywhere}
+.deb small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+.deb b{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.deb button{border:1px solid var(--line);background:none;border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;font-weight:500;color:var(--hi)}
 .empty{color:var(--mut);padding:18px 0}
 .top5 .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:10px 0}
 .top5 .t{height:4px;border-radius:999px;background:var(--evi);grid-column:1/-1}
@@ -120,11 +133,14 @@ h2{font-size:15px;font-weight:600;margin:36px 0 8px}
 .sh.open .pane{transform:none}
 button{touch-action:manipulation;transition:transform .12s,background .15s,opacity .15s}
 button:active{transform:scale(.96)}
-.tseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tseg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .tseg button{height:44px;border-radius:999px;border:1px solid var(--line);background:none;font-weight:500;font-size:14px}
 .tseg button[aria-pressed=true][data-t=nec]{background:var(--nec);color:var(--bg);border-color:transparent}
 .tseg button[aria-pressed=true][data-t=evi]{background:var(--evi);color:#111;border-color:transparent}
 .tseg button[aria-pressed=true][data-t=ing]{background:var(--lime);color:#111;border-color:transparent}
+.tseg button[aria-pressed=true][data-t=pre]{background:var(--ink);color:var(--bg);border-color:transparent}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.two label{margin-top:12px}
 .raw{background:var(--card);border-radius:10px;padding:10px 12px;font-size:15px;color:var(--ink)}
 .raw:empty::before{content:'Sin registro de lo que dijiste';color:var(--mut)}
 .pane{background:var(--bg);color:var(--ink);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
@@ -205,6 +221,11 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
  </form>
  <div class="hint" id="hint"></div>
 
+ <section class="deben" id="debSec" hidden>
+  <h2><span>Te deben</span><b id="debTot"></b></h2>
+  <div id="debList"></div>
+ </section>
+
  <div class="mnav">
   <button class="ib" id="mPrev" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
   <h2 id="mLbl">Mes</h2>
@@ -216,7 +237,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
   <h2>En qué se va lo evitable</h2>
   <div id="top"></div>
  </section>
- <p class="foot" id="foot">Tocá un movimiento para verlo o editarlo. Deslizalo de derecha a izquierda para eliminarlo.</p>
+ <p class="foot" id="foot">Tocá un movimiento para verlo o editarlo. Deslizalo de derecha a izquierda para eliminarlo. Para anotar lo que te deben, decí “préstamo a Jessica 500” o “comida con Alex 3500” (se divide en partes iguales).</p>
 </main>
 
 <div class="sh" id="cfg" role="dialog" aria-modal="true" aria-labelledby="cfgT"><div class="pane">
@@ -239,7 +260,8 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
  <label>Lo que dijiste</label><div class="raw" id="eR"></div>
  <label for="eM">Monto (pesos)</label><input class="f" id="eM" inputmode="decimal">
  <label>Tipo</label>
- <div class="tseg" id="eT" role="group" aria-label="Tipo"><button type="button" data-t="nec">Necesario</button><button type="button" data-t="evi">Evitable</button><button type="button" data-t="ing">Ingreso</button></div>
+ <div class="tseg" id="eT" role="group" aria-label="Tipo"><button type="button" data-t="nec">Necesario</button><button type="button" data-t="evi">Evitable</button><button type="button" data-t="ing">Ingreso</button><button type="button" data-t="pre">Préstamo</button></div>
+ <div class="two"><div><label for="eQ">Quién te debe</label><input class="f" id="eQ" placeholder="Nadie"></div><div><label for="eD">Cuánto te debe</label><input class="f" id="eD" inputmode="decimal" placeholder="0"></div></div>
  <label for="eF">Fecha</label><input class="f" id="eF" type="date">
  <div class="acts"><button type="button" class="del" id="eDel">Borrar</button><button type="button" id="eX">Cancelar</button><button type="button" class="pri" id="eOk">Guardar</button></div>
 </div></div>
@@ -320,7 +342,24 @@ function parseOne(raw){
  if(!c)c=ing?'Ingreso':'Gasto';
  c=c[0].toUpperCase()+c.slice(1);
  const fecha=/\bayer\b/i.test(raw)?(()=>{const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())})():today();
- return{c,m:Math.round(amt*100)/100,t:ing?'ing':classify(c),f:fecha};
+ return debt(raw,{c,m:Math.round(amt*100)/100,t:ing?'ing':classify(c),f:fecha});
+}
+/* préstamos ("préstamo a Jessica 500") y gastos compartidos ("comida con Alex 3500") */
+const cap=w=>w?w[0].toUpperCase()+w.slice(1):w;
+const NOTNAME=new Set(['tarjeta','debito','itau','efectivo','plata','mercado','descuento','cambio','envio','delivery','iva','todo','eso','esto','mi','mis','el','la','los','las','un','una','de','del','que','por','para','y','e','a','o','me','te','le','se','lo','pesos','mil','cuotas','cuota','coma','punto','tarjetas','transferencia','debito','credito','oca','visa','master','prex','midinero','amigos','amigas','familia','leche','queso','jamon','crema','dulce','azucar','hielo','papas','fritas','pure','ensalada','salsa','muzzarella','huevo','huevos','pan','manteca','chocolate','cafe','limon','miel','tomate','carne','pollo','arroz','fideos','todos','todas','gente','compañeros','vos','ella','el']);
+function nameAt(w){w=(w||'').replace(/[^\p{L}]/gu,'');const n=norm(w);if(!w||NOTNAME.has(n)||NUMW[n])return'';
+ if(/^\p{Lu}/u.test(w))return w;if(EVI.some(x=>norm(x)===n)||NEC.some(x=>norm(x)===n))return'';return cap(w)}
+function debt(raw,x){
+ const t=' '+raw.replace(/[.,;:!?¡¿"“”'()]/g,' ')+' ';
+ let m=t.match(/(?<!\p{L})(?:le\s+)?(?:pr[eé]stamo|prest[eé]|prest[oó])\s+(?:a\s+|para\s+)?(?:mi\s+|la\s+|el\s+)?(\p{L}+)(?:\s+(?:y|e)\s+(\p{L}+))?/iu);
+ if(m){const q=[nameAt(m[1]),nameAt(m[2])].filter(Boolean);if(q.length){x.t='pre';x.q=q.join(' y ');x.d=x.m;x.c='Préstamo a '+x.q;return x}}
+ m=t.match(/(?<!\p{L})(?:con|entre|a medias con|dividido con)\s+(?:mi\s+|la\s+|el\s+)?(\p{L}+)(?:\s*(?:y|e)\s+(?:mi\s+|la\s+|el\s+)?(\p{L}+))?(?!\p{L})/iu);
+ if(m&&x.t!=='ing'){const q=[nameAt(m[1]),nameAt(m[2])].filter(Boolean);
+  if(q.length){x.q=q.join(' y ');x.d=Math.round(x.m*q.length/(q.length+1)*100)/100;
+   const rx=new RegExp('\\s*(?:a medias |dividido )?(?:con|entre)\\s+(?:mi\\s+|la\\s+|el\\s+)?'+q.map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s*(?:y|e)\\s+(?:mi\\s+|la\\s+|el\\s+)?'),'iu');
+   const c=x.c.replace(rx,' ').replace(new RegExp('(?<!\\p{L})('+q.join('|')+')(?!\\p{L})','giu'),' ').replace(/(?<!\p{L})(a medias|dividido|dividida|entre)(?!\p{L})/giu,' ').replace(/\s+/g,' ').trim().replace(/(\s+(y|e))+$/i,'').trim();
+   x.c=cap(c)||'Gasto compartido';x.t=classify(x.c)}}
+ return x;
 }
 function parse(raw){
  const parts=raw.split(/\s*(?:[;\n]|,(?!\d)|\s+y\s+)\s*/i).filter(Boolean);
@@ -329,7 +368,7 @@ function parse(raw){
 }
 
 /* ---- calcular ---- */
-const TIPO={nec:'Necesario',evi:'Evitable',ing:'Ingreso'};
+const TIPO={nec:'Necesario',evi:'Evitable',ing:'Ingreso',pre:'Préstamo'};
 const TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
 function calc(){
  const all=Object.entries(S.movs).map(([id,v])=>({id,...v}));
@@ -360,19 +399,35 @@ function render(){
   for(const x of mes){
    if(x.f!==last){last=x.f;const d=new Date(x.f+'T12:00');h+='<div class="day"><span>'+(x.f===today()?'Hoy':esc((t=>t[0].toUpperCase()+t.slice(1))(d.toLocaleDateString('es-UY',{weekday:'long',day:'numeric',month:'long'}))))+'</span><span>'+esc(fmt(dt[x.f]||0))+'</span></div>'}
    const hr=x.ts?new Date(x.ts).toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit',hour12:false}):'';
-   h+='<div class="mov" data-id="'+esc(x.id)+'"><div class="delbg">'+TRASH+'<span>Eliminar</span></div><div class="rw"><span class="h">'+esc(hr)+'</span><span class="c"><span>'+esc(x.c)+'</span></span>'
+   const sub=x.q&&x.d?(x.ok?'<small class="ok">'+esc(x.q)+' ya te pagó ✓</small>':'<small class="debe">'+esc(x.q)+(x.q.includes(' y ')?' te deben ':' te debe ')+esc(fmt(x.d))+'</small>'):(x.de?'<small class="ok">Cobro de préstamo</small>':'');
+   h+='<div class="mov" data-id="'+esc(x.id)+'"><div class="delbg">'+TRASH+'<span>Eliminar</span></div><div class="rw"><span class="h">'+esc(hr)+'</span><span class="c"><span>'+esc(x.c)+'</span>'+sub+'</span>'
     +'<span class="chip '+esc(x.t)+'">'+TIPO[x.t]+'</span>'
     +'<span class="m '+esc(x.t)+'">'+(x.t==='ing'?'+':'')+esc(fmt(x.m))+'</span></div></div>';
   }
   $('list').innerHTML=h;
  }
+ renderDeben();
  const g={};for(const x of mes)if(x.t==='evi'){const k=x.c.toLowerCase();g[k]=g[k]||{c:x.c,m:0,n:0};g[k].m+=x.m;g[k].n++}
  const top=Object.values(g).sort((a,b)=>b.m-a.m).slice(0,5);
  $('topSec').hidden=!top.length;
  $('top').innerHTML=top.map(x=>'<div class="r"><span>'+esc(x.c)+(x.n>1?' <small style="color:var(--mut)">×'+x.n+'</small>':'')+'</span><b>'+esc(fmt(x.m))+'</b><div class="tw"><div class="t" style="width:'+(x.m/top[0].m*100)+'%"></div></div></div>').join('');
- const ex=['compré carne por 3000','pedidosya 890','nafta 1.500','café 180 y alfajor 90','cobré el sueldo 45000'];
+ const ex=['compré carne por 3000','pedidosya 890','café 180 y alfajor 90','préstamo a Jessica 500','comida con Alex 3500','cobré el sueldo 45000'];
  $('hint').innerHTML=Object.keys(S.movs).length?'':ex.map(e=>'<button type="button">'+esc(e)+'</button>').join('');
 }
+
+function renderDeben(){
+ const p=Object.entries(S.movs).map(([id,v])=>({id,...v})).filter(x=>x.q&&x.d>0&&!x.ok).sort((a,b)=>a.f.localeCompare(b.f)||(a.ts||0)-(b.ts||0));
+ $('debSec').hidden=!p.length;if(!p.length){$('debList').innerHTML='';return}
+ $('debTot').textContent=fmt(p.reduce((a,x)=>a+x.d,0));
+ $('debList').innerHTML=p.map(x=>{const d=new Date(x.f+'T12:00');
+  return '<div class="deb" data-id="'+esc(x.id)+'"><span>'+esc(x.q)+'<small>'+esc(x.t==='pre'?'Préstamo':x.c+' · '+fmt(x.m)+' en total')+' · '+esc(d.toLocaleDateString('es-UY',{day:'numeric',month:'short'}))+'</small></span><b>'+esc(fmt(x.d))+'</b><button type="button">Cobrado</button></div>'}).join('');
+}
+$('debList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.deb').dataset.id,x=S.movs[id];if(!x)return;
+ x.ok=today();put(id,x);
+ const nid=uid(),v={c:'Cobro a '+x.q,m:x.d,t:'ing',f:today(),r:'',ts:Date.now(),de:id,_p:1};S.movs[nid]=v;put(nid,v);
+ saveLocal();render();
+ toast('Cobrado',x.q+' te pagó',fmt(x.d),'Lo sumé al saldo como ingreso',()=>{delete x.ok;put(id,x);delete S.movs[nid];del(nid);saveLocal();render()});
+};
 
 /* ---- aspecto ---- */
 const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
@@ -393,14 +448,14 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 $('txt').oninput=()=>{
  const v=$('txt').value.trim();if(!v){$('prev').textContent='Escribilo, o mantené apretado el micrófono verde y hablá.';return}
  const r=parse(v);
- $('prev').innerHTML=r.length?r.map(x=>'<b>'+esc(x.c)+'</b> · '+esc(fmt(x.m))+' · '+TIPO[x.t]).join('<br>'):'Falta el monto. Ej: “super 2500”.';
+ $('prev').innerHTML=r.length?r.map(x=>'<b>'+esc(x.c)+'</b> · '+esc(fmt(x.m))+' · '+TIPO[x.t]+(x.q?' · '+esc(x.q)+(x.q.includes(' y ')?' te deben ':' te debe ')+esc(fmt(x.d)):'')).join('<br>'):'Falta el monto. Ej: “super 2500”.';
 };
 function add(raw){
  const r=parse(raw);if(!r.length){$('prev').textContent='No encontré el monto. Probá con “carne 3000”.';return false}
  const ids=[];
  r.forEach((x,i)=>{const id=uid()+i;const v={...x,r:raw.trim(),ts:Date.now()+i,_p:1};S.movs[id]=v;ids.push(id);put(id,v)});
  view=r[0].f.slice(0,7);saveLocal();render();
- toast(r.length>1?'Agregué '+r.length+' movimientos':'Agregado',r.length>1?r.map(x=>x.c).join(', '):r[0].c,fmt(r.reduce((a,x)=>a+x.m,0)),r.length>1?'':TIPO[r[0].t],()=>{ids.forEach(id=>{delete S.movs[id];del(id)});saveLocal();render()});
+ toast(r.length>1?'Agregué '+r.length+' movimientos':'Agregado',r.length>1?r.map(x=>x.c).join(', '):r[0].c,fmt(r.reduce((a,x)=>a+x.m,0)),r.length>1?'':TIPO[r[0].t]+(r[0].q?' · '+r[0].q+(r[0].q.includes(' y ')?' te deben ':' te debe ')+fmt(r[0].d):''),()=>{ids.forEach(id=>{delete S.movs[id];del(id)});saveLocal();render()});
  return true;
 }
 let lastKey=0,voice=false,autoT=null;
@@ -416,7 +471,7 @@ let edId=null,eType='nec',sw=null,noClick=false;
 const L=$('list'),OPEN=100;
 function setTipo(t){eType=t;for(const b of $('eT').children)b.setAttribute('aria-pressed',b.dataset.t===t)}
 $('eT').onclick=e=>{const b=e.target.closest('button');if(b)setTipo(b.dataset.t)};
-function openEd(id){const x=S.movs[id];if(!x)return;edId=id;$('eC').value=x.c;$('eM').value=x.m;setTipo(x.t);$('eF').value=x.f;$('eR').textContent=x.r||'';$('ed').classList.add('open')}
+function openEd(id){const x=S.movs[id];if(!x)return;edId=id;$('eC').value=x.c;$('eM').value=x.m;setTipo(x.t);$('eQ').value=x.q||'';$('eD').value=x.d||'';$('eF').value=x.f;$('eR').textContent=x.r||'';$('ed').classList.add('open')}
 function pos(m,d,anim){const row=m.querySelector('.rw'),bg=m.querySelector('.delbg');row.style.transition=anim?'':'none';row.style.transform=d?'translateX('+d+'px)':'';
  bg.style.transition=anim?'width .25s cubic-bezier(.2,.8,.2,1)':'none';bg.classList.toggle('r',d<0);bg.style.width=Math.abs(d)+'px';bg.classList.toggle('arm',Math.abs(d)>m.offsetWidth*.45);m.dataset.o=d}
 function closeAll(except){for(const m of L.querySelectorAll('.mov[data-o]'))if(m!==except&&+m.dataset.o)pos(m,0,true)}
@@ -439,7 +494,10 @@ L.onclick=e=>{if(noClick)return;const m=e.target.closest('.mov');if(!m)return;
 $('eX').onclick=()=>$('ed').classList.remove('open');
 $('eOk').onclick=()=>{const x=S.movs[edId];if(!x)return;const m=toNum(($('eM').value||'').replace(/[^\d.,]/g,''));
  if(!(m>0)){$('eM').focus();return}
- Object.assign(x,{c:$('eC').value.trim()||'Gasto',m,t:eType,f:$('eF').value||x.f});$('ed').classList.remove('open');setTimeout(()=>{put(edId,x);saveLocal();render()},10)};
+ const q=$('eQ').value.trim();let d=toNum(($('eD').value||'').replace(/[^\d.,]/g,''));
+ if(eType==='pre'&&q&&!(d>0))d=m;
+ Object.assign(x,{c:$('eC').value.trim()||'Gasto',m,t:eType,f:$('eF').value||x.f});
+ if(q&&d>0){if(x.q!==q||x.d!==d)delete x.ok;x.q=q;x.d=d}else{delete x.q;delete x.d;delete x.ok}$('ed').classList.remove('open');setTimeout(()=>{put(edId,x);saveLocal();render()},10)};
 $('eDel').onclick=()=>{const id=edId;$('ed').classList.remove('open');const m=L.querySelector('.mov[data-id="'+CSS.escape(id)+'"]');
  if(m)setTimeout(()=>removeMov(m,1),250);else{const x=S.movs[id];if(!x)return;delete S.movs[id];del(id);saveLocal();render()}};
 $('mPrev').onclick=()=>{let [y,m]=view.split('-').map(Number);m--;if(!m){m=12;y--}view=y+'-'+pad(m);render()};
@@ -503,21 +561,35 @@ let bgW=innerWidth,bgT;addEventListener('resize',()=>{if(Math.abs(innerWidth-bgW
  if(!SR){return}
  vb.style.display='grid';$('mic').style.display='none';
  const MICI=vb.innerHTML,OKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
- let pre='',rec=null,st='idle',txt='',fin='',t0=0,x0=0,err='',started=false,wd=null;
+ let pre='',rec=null,st='idle',txt='',fin='',t0=0,x0=0,err='',started=false,heard=false,wd=null,tries=0,restarts=0;
  const show=(a,t)=>{$('vst').textContent=a;$('vtx').textContent=t;$('vov').classList.add('show')};
  const hide=()=>$('vov').classList.remove('show');
  const hint=t=>$('vhint').textContent=t;
  function reset(){st='idle';clearTimeout(wd);vb.classList.remove('on','lock');vb.innerHTML=MICI;vb.style.transform=''}
- function start(){pre='';fin='';txt='';$('vpar').textContent='';err='';started=false;$('vacts').classList.remove('show');hint('Esperá a que diga “Hablá ahora”…');show('Preparando el micrófono…','');
-  try{rec=new SR();rec.lang='es-UY';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
-   rec.onstart=()=>{started=true};rec.onaudiostart=()=>{if(st==='hold'||st==='lock'){$('vst').textContent='Hablá ahora';vb.classList.add('on');hint(st==='lock'?'Fijado. Hablá tranquilo y tocá ✓ cuando termines.':'Soltá para agregar · Deslizá a la derecha para dejarlo fijo')}};
-   rec.onresult=e=>{let it='';fin='';for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else it+=r[0].transcript}txt=(pre+' '+fin+it).replace(/\s+/g,' ').trim();$('vtx').textContent=txt;const pr=parse(txt);$('vpar').textContent=pr.length?pr.map(x=>x.c+' · '+fmt(x.m)+' · '+TIPO[x.t]).join('  |  '):(txt?'Falta el monto…':'')};
-   rec.onerror=e=>{err=e.error||'';if(err==='not-allowed'||err==='service-not-allowed')fail('No tengo permiso para el micrófono. Revisá que Siri y Dictado estén activados y que Safari pueda usar el micrófono (Ajustes › Apps › Safari › Micrófono).')};
-   rec.onend=()=>{if((st==='hold'||st==='lock')){pre=txt;fin='';setTimeout(()=>{try{rec.start()}catch(_){}},60)}else if(st==='finishing')finish()};
-   rec.start();
-   wd=setTimeout(()=>{if(!started&&st!=='idle')fail('El micrófono no arrancó. Tocá la X y probá de nuevo.')},4000)}catch(e){fail('No pude usar el micrófono acá.')}}
+ /* Un solo reconocedor para toda la visita: así Safari pide permiso una vez y no en cada toque. */
+ function mk(){
+  rec=new SR();rec.lang='es-UY';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  rec.onstart=()=>{started=true};
+  rec.onaudiostart=()=>{heard=true;tries=0;if(st==='hold'||st==='lock'){$('vst').textContent='Hablá ahora';vb.classList.add('on');hint(st==='lock'?'Fijado. Hablá tranquilo y tocá ✓ cuando termines.':'Soltá para agregar · Deslizá a la derecha para dejarlo fijo')}};
+  rec.onresult=e=>{let it='';fin='';for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else it+=r[0].transcript}txt=(pre+' '+fin+it).replace(/\s+/g,' ').trim();$('vtx').textContent=txt;const pr=parse(txt);$('vpar').textContent=pr.length?pr.map(x=>x.c+' · '+fmt(x.m)+' · '+TIPO[x.t]+(x.q?' · '+x.q+(x.q.includes(' y ')?' te deben ':' te debe ')+fmt(x.d):'')).join('  |  '):(txt?'Falta el monto…':'')};
+  rec.onerror=e=>{err=e.error||'';
+   if(err==='not-allowed'||err==='service-not-allowed'){perm=false;fail('No tengo permiso para el micrófono. En Safari tocá “aA” › Ajustes del sitio web › Micrófono › Permitir. Revisá también que Dictado esté activado (Ajustes › General › Teclado).')}};
+  rec.onend=()=>{
+   if(st==='hold'||st==='lock'){
+    pre=txt;fin='';
+    // con auriculares Bluetooth el audio tarda en llegar o se corta al cambiar de micrófono: reintentar solo
+    if(!heard&&err&&err!=='no-speech'&&++tries>3){fail('El micrófono no responde. Si tenés auriculares puestos, probá sacándolos o desconectando el Bluetooth un momento.');return}
+    if(++restarts>40){stopRec();return}
+    err='';setTimeout(()=>{if(st==='hold'||st==='lock')go()},heard?60:350)}
+   else if(st==='finishing')finish()};
+ }
+ let perm=true;
+ function go(){try{rec.start()}catch(e){try{rec.abort()}catch(_){}mk();try{rec.start()}catch(_){}}}
+ function start(){pre='';fin='';txt='';$('vpar').textContent='';err='';started=false;heard=false;tries=0;restarts=0;$('vacts').classList.remove('show');hint('Esperá a que diga “Hablá ahora”…');show('Preparando el micrófono…','');
+  try{if(!rec||!perm){perm=true;mk()}go();
+   clearTimeout(wd);wd=setTimeout(()=>{if(!heard&&(st==='hold'||st==='lock'))fail('El micrófono no arrancó. Si tenés auriculares Bluetooth, a veces tardan: probá de nuevo, o sacalos un momento.')},9000)}catch(e){fail('No pude usar el micrófono acá.')}}
  function lock(){if(st!=='hold')return;st='lock';vb.classList.add('lock');vb.innerHTML=OKI;hint('Fijado. Hablá tranquilo y tocá ✓ cuando termines.')}
- function stopRec(){if(st!=='hold'&&st!=='lock')return;st='finishing';vb.classList.remove('on');$('vst').textContent='Procesando…';setTimeout(()=>{try{rec.stop()}catch(_){finish()}},700);setTimeout(()=>{if(st==='finishing')finish()},2600)}
+ function stopRec(){if(st!=='hold'&&st!=='lock')return;st='finishing';vb.classList.remove('on');$('vst').textContent='Procesando…';setTimeout(()=>{try{rec.stop()}catch(_){finish()}},1100);setTimeout(()=>{if(st==='finishing')finish()},3500)}
  function fail(m){try{rec&&rec.abort()}catch(_){}reset();show('No se pudo',m);hint('');$('vacts').classList.add('show')}
  function finish(){if(st==='idle')return;const t=txt.trim();reset();
   if(!t){show('No escuché nada','Probá de nuevo hablando cerca del micrófono.'+(err&&err!=='no-speech'?' ('+err+')':''));hint('');$('vacts').classList.add('show');return}
