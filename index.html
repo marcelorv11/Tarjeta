@@ -251,6 +251,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
  <label>Respaldo de tus datos</label>
  <div class="bk"><button type="button" id="bkCopy">Copiar respaldo</button><button type="button" id="bkLoad">Restaurar</button></div>
  <textarea class="f" id="bkTxt" style="display:none;height:90px;padding:10px;margin-top:8px" placeholder="Pegá acá el respaldo y tocá Restaurar de nuevo"></textarea>
+ <p class="foot" style="margin-top:14px">Versión 4 · 20 de diciembre</p>
  <div class="acts"><button type="button" id="cfgX">Cancelar</button><button type="button" class="pri" id="cfgOk">Guardar</button></div>
 </div></div>
 
@@ -274,6 +275,11 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
 {
 const $=i=>document.getElementById(i);
 const LS='tdeb_v1';
+const VER='4';
+/* al volver a la app, si hay una versión nueva publicada, recargar solo */
+async function checkUpd(){try{const r=await fetch('./?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!document.querySelector('.sh.open,.vov.show'))location.reload()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});
+addEventListener('pageshow',e=>{if(e.persisted)checkUpd()});
 const fmt=n=>{const r=Math.round(Math.abs(n)*100)/100;return(n<0?'−':'')+'$ '+r.toLocaleString('es-UY',{minimumFractionDigits:r%1?2:0,maximumFractionDigits:2})};
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -566,15 +572,15 @@ let bgW=innerWidth,bgT;addEventListener('resize',()=>{if(Math.abs(innerWidth-bgW
  const hide=()=>$('vov').classList.remove('show');
  const hint=t=>$('vhint').textContent=t;
  function reset(){st='idle';clearTimeout(wd);vb.classList.remove('on','lock');vb.innerHTML=MICI;vb.style.transform=''}
- /* Un solo reconocedor para toda la visita: así Safari pide permiso una vez y no en cada toque. */
+ /* Un reconocedor por cada vez que apretás; se reinicia solo mientras mantenés apretado. */
  function mk(){
-  rec=new SR();rec.lang='es-UY';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
-  rec.onstart=()=>{started=true};
-  rec.onaudiostart=()=>{heard=true;tries=0;if(st==='hold'||st==='lock'){$('vst').textContent='Hablá ahora';vb.classList.add('on');hint(st==='lock'?'Fijado. Hablá tranquilo y tocá ✓ cuando termines.':'Soltá para agregar · Deslizá a la derecha para dejarlo fijo')}};
-  rec.onresult=e=>{let it='';fin='';for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else it+=r[0].transcript}txt=(pre+' '+fin+it).replace(/\s+/g,' ').trim();$('vtx').textContent=txt;const pr=parse(txt);$('vpar').textContent=pr.length?pr.map(x=>x.c+' · '+fmt(x.m)+' · '+TIPO[x.t]+(x.q?' · '+x.q+(x.q.includes(' y ')?' te deben ':' te debe ')+fmt(x.d):'')).join('  |  '):(txt?'Falta el monto…':'')};
-  rec.onerror=e=>{err=e.error||'';
+  const r=new SR();rec=r;rec.lang='es-UY';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  rec.onstart=()=>{if(r!==rec)return;started=true};
+  rec.onaudiostart=()=>{if(r!==rec)return;heard=true;tries=0;if(st==='hold'||st==='lock'){$('vst').textContent='Hablá ahora';vb.classList.add('on');hint(st==='lock'?'Fijado. Hablá tranquilo y tocá ✓ cuando termines.':'Soltá para agregar · Deslizá a la derecha para dejarlo fijo')}};
+  rec.onresult=e=>{if(r!==rec)return;heard=true;let it='';fin='';for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else it+=r[0].transcript}txt=(pre+' '+fin+it).replace(/\s+/g,' ').trim();$('vtx').textContent=txt;const pr=parse(txt);$('vpar').textContent=pr.length?pr.map(x=>x.c+' · '+fmt(x.m)+' · '+TIPO[x.t]+(x.q?' · '+x.q+(x.q.includes(' y ')?' te deben ':' te debe ')+fmt(x.d):'')).join('  |  '):(txt?'Falta el monto…':'')};
+  rec.onerror=e=>{if(r!==rec)return;err=e.error||'';
    if(err==='not-allowed'||err==='service-not-allowed'){perm=false;fail('No tengo permiso para el micrófono. En Safari tocá “aA” › Ajustes del sitio web › Micrófono › Permitir. Revisá también que Dictado esté activado (Ajustes › General › Teclado).')}};
-  rec.onend=()=>{
+  rec.onend=()=>{if(r!==rec)return;
    if(st==='hold'||st==='lock'){
     pre=txt;fin='';
     // con auriculares Bluetooth el audio tarda en llegar o se corta al cambiar de micrófono: reintentar solo
@@ -586,8 +592,8 @@ let bgW=innerWidth,bgT;addEventListener('resize',()=>{if(Math.abs(innerWidth-bgW
  let perm=true;
  function go(){try{rec.start()}catch(e){try{rec.abort()}catch(_){}mk();try{rec.start()}catch(_){}}}
  function start(){pre='';fin='';txt='';$('vpar').textContent='';err='';started=false;heard=false;tries=0;restarts=0;$('vacts').classList.remove('show');hint('Esperá a que diga “Hablá ahora”…');show('Preparando el micrófono…','');
-  try{if(!rec||!perm){perm=true;mk()}go();
-   clearTimeout(wd);wd=setTimeout(()=>{if(!heard&&(st==='hold'||st==='lock'))fail('El micrófono no arrancó. Si tenés auriculares Bluetooth, a veces tardan: probá de nuevo, o sacalos un momento.')},9000)}catch(e){fail('No pude usar el micrófono acá.')}}
+  try{try{rec&&rec.abort()}catch(_){}perm=true;mk();go();
+   clearTimeout(wd);wd=setTimeout(()=>{if(!started&&!heard&&(st==='hold'||st==='lock'))fail('El micrófono no arrancó. Si tenés auriculares Bluetooth, a veces tardan: probá de nuevo, o sacalos un momento.')},9000)}catch(e){fail('No pude usar el micrófono acá.')}}
  function lock(){if(st!=='hold')return;st='lock';vb.classList.add('lock');vb.innerHTML=OKI;hint('Fijado. Hablá tranquilo y tocá ✓ cuando termines.')}
  function stopRec(){if(st!=='hold'&&st!=='lock')return;st='finishing';vb.classList.remove('on');$('vst').textContent='Procesando…';setTimeout(()=>{try{rec.stop()}catch(_){finish()}},1100);setTimeout(()=>{if(st==='finishing')finish()},3500)}
  function fail(m){try{rec&&rec.abort()}catch(_){}reset();show('No se pudo',m);hint('');$('vacts').classList.add('show')}
