@@ -120,6 +120,8 @@ h2{font-size:15px;font-weight:600;margin:36px 0 8px}
 .deb span{font-weight:500;overflow-wrap:anywhere}
 .deb small{display:block;color:var(--mut);font-size:13px;font-weight:400}
 .deb b{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.deb em{font-style:normal;font-size:13px;color:var(--mut);white-space:nowrap}
+.deb em.pend{color:var(--hi)}
 .deb button{border:1px solid var(--line);background:none;border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;font-weight:500;color:var(--hi)}
 .empty{color:var(--mut);padding:18px 0}
 .top5 .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:10px 0}
@@ -233,6 +235,12 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
  </div>
  <div id="list"></div>
 
+ <section class="deben" id="pmSec" hidden>
+  <h2><span id="pmLbl">Préstamos y gastos divididos</span><b id="pmTot"></b></h2>
+  <div id="pmList"></div>
+  <p class="foot" id="pmFoot" style="margin-top:8px"></p>
+ </section>
+
  <section class="top5" id="topSec" hidden>
   <h2>En qué se va lo evitable</h2>
   <div id="top"></div>
@@ -251,7 +259,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
  <label>Respaldo de tus datos</label>
  <div class="bk"><button type="button" id="bkCopy">Copiar respaldo</button><button type="button" id="bkLoad">Restaurar</button></div>
  <textarea class="f" id="bkTxt" style="display:none;height:90px;padding:10px;margin-top:8px" placeholder="Pegá acá el respaldo y tocá Restaurar de nuevo"></textarea>
- <p class="foot" style="margin-top:14px">Versión 4 · 20 de diciembre</p>
+ <p class="foot" style="margin-top:14px">Versión 5 · 20 de diciembre</p>
  <div class="acts"><button type="button" id="cfgX">Cancelar</button><button type="button" class="pri" id="cfgOk">Guardar</button></div>
 </div></div>
 
@@ -275,7 +283,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
 {
 const $=i=>document.getElementById(i);
 const LS='tdeb_v1';
-const VER='4';
+const VER='5';
 /* al volver a la app, si hay una versión nueva publicada, recargar solo */
 async function checkUpd(){try{const r=await fetch('./?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&!document.querySelector('.sh.open,.vov.show'))location.reload()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});
@@ -413,6 +421,16 @@ function render(){
   $('list').innerHTML=h;
  }
  renderDeben();
+ const pm=mes.filter(x=>x.q&&x.d>0).sort((a,b)=>a.f.localeCompare(b.f)||(a.ts||0)-(b.ts||0));
+ $('pmSec').hidden=!pm.length;
+ if(pm.length){
+  $('pmLbl').textContent='Préstamos y divididos de '+MESES[+mo-1];
+  const pend=pm.filter(x=>!x.ok).reduce((a,x)=>a+x.d,0),cob=pm.filter(x=>x.ok).reduce((a,x)=>a+x.d,0);
+  $('pmTot').textContent=fmt(pm.reduce((a,x)=>a+x.d,0));
+  $('pmList').innerHTML=pm.map(x=>{const d=new Date(x.f+'T12:00');
+   return '<div class="deb"><span>'+esc(x.q)+'<small>'+esc(x.t==='pre'?'Préstamo':x.c+' · '+fmt(x.m)+' en total, dividido')+' · '+esc(d.toLocaleDateString('es-UY',{day:'numeric',month:'short'}))+'</small></span><b>'+esc(fmt(x.d))+'</b>'+(x.ok?'<em>Cobrado ✓</em>':'<em class="pend">Pendiente</em>')+'</div>'}).join('');
+  $('pmFoot').textContent='Pendiente '+fmt(pend)+' · Cobrado '+fmt(cob);
+ }
  const g={};for(const x of mes)if(x.t==='evi'){const k=x.c.toLowerCase();g[k]=g[k]||{c:x.c,m:0,n:0};g[k].m+=x.m;g[k].n++}
  const top=Object.values(g).sort((a,b)=>b.m-a.m).slice(0,5);
  $('topSec').hidden=!top.length;
@@ -567,35 +585,21 @@ let bgW=innerWidth,bgT;addEventListener('resize',()=>{if(Math.abs(innerWidth-bgW
  if(!SR){return}
  vb.style.display='grid';$('mic').style.display='none';
  const MICI=vb.innerHTML,OKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
- let pre='',rec=null,st='idle',txt='',fin='',t0=0,x0=0,err='',started=false,heard=false,wd=null,tries=0,restarts=0;
+ let pre='',rec=null,st='idle',txt='',fin='',t0=0,x0=0,err='',started=false,wd=null;
  const show=(a,t)=>{$('vst').textContent=a;$('vtx').textContent=t;$('vov').classList.add('show')};
  const hide=()=>$('vov').classList.remove('show');
  const hint=t=>$('vhint').textContent=t;
  function reset(){st='idle';clearTimeout(wd);vb.classList.remove('on','lock');vb.innerHTML=MICI;vb.style.transform=''}
- /* Un reconocedor por cada vez que apretás; se reinicia solo mientras mantenés apretado. */
- function mk(){
-  const r=new SR();rec=r;rec.lang='es-UY';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
-  rec.onstart=()=>{if(r!==rec)return;started=true};
-  rec.onaudiostart=()=>{if(r!==rec)return;heard=true;tries=0;if(st==='hold'||st==='lock'){$('vst').textContent='Hablá ahora';vb.classList.add('on');hint(st==='lock'?'Fijado. Hablá tranquilo y tocá ✓ cuando termines.':'Soltá para agregar · Deslizá a la derecha para dejarlo fijo')}};
-  rec.onresult=e=>{if(r!==rec)return;heard=true;let it='';fin='';for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else it+=r[0].transcript}txt=(pre+' '+fin+it).replace(/\s+/g,' ').trim();$('vtx').textContent=txt;const pr=parse(txt);$('vpar').textContent=pr.length?pr.map(x=>x.c+' · '+fmt(x.m)+' · '+TIPO[x.t]+(x.q?' · '+x.q+(x.q.includes(' y ')?' te deben ':' te debe ')+fmt(x.d):'')).join('  |  '):(txt?'Falta el monto…':'')};
-  rec.onerror=e=>{if(r!==rec)return;err=e.error||'';
-   if(err==='not-allowed'||err==='service-not-allowed'){perm=false;fail('No tengo permiso para el micrófono. En Safari tocá “aA” › Ajustes del sitio web › Micrófono › Permitir. Revisá también que Dictado esté activado (Ajustes › General › Teclado).')}};
-  rec.onend=()=>{if(r!==rec)return;
-   if(st==='hold'||st==='lock'){
-    pre=txt;fin='';
-    // con auriculares Bluetooth el audio tarda en llegar o se corta al cambiar de micrófono: reintentar solo
-    if(!heard&&err&&err!=='no-speech'&&++tries>3){fail('El micrófono no responde. Si tenés auriculares puestos, probá sacándolos o desconectando el Bluetooth un momento.');return}
-    if(++restarts>40){stopRec();return}
-    err='';setTimeout(()=>{if(st==='hold'||st==='lock')go()},heard?60:350)}
-   else if(st==='finishing')finish()};
- }
- let perm=true;
- function go(){try{rec.start()}catch(e){try{rec.abort()}catch(_){}mk();try{rec.start()}catch(_){}}}
- function start(){pre='';fin='';txt='';$('vpar').textContent='';err='';started=false;heard=false;tries=0;restarts=0;$('vacts').classList.remove('show');hint('Esperá a que diga “Hablá ahora”…');show('Preparando el micrófono…','');
-  try{try{rec&&rec.abort()}catch(_){}perm=true;mk();go();
-   clearTimeout(wd);wd=setTimeout(()=>{if(!started&&!heard&&(st==='hold'||st==='lock'))fail('El micrófono no arrancó. Si tenés auriculares Bluetooth, a veces tardan: probá de nuevo, o sacalos un momento.')},9000)}catch(e){fail('No pude usar el micrófono acá.')}}
+ function start(){pre='';fin='';txt='';$('vpar').textContent='';err='';started=false;$('vacts').classList.remove('show');hint('Esperá a que diga “Hablá ahora”…');show('Preparando el micrófono…','');
+  try{rec=new SR();rec.lang='es-UY';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+   rec.onstart=()=>{started=true};rec.onaudiostart=()=>{if(st==='hold'||st==='lock'){$('vst').textContent='Hablá ahora';vb.classList.add('on');hint(st==='lock'?'Fijado. Hablá tranquilo y tocá ✓ cuando termines.':'Soltá para agregar · Deslizá a la derecha para dejarlo fijo')}};
+   rec.onresult=e=>{let it='';fin='';for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else it+=r[0].transcript}txt=(pre+' '+fin+it).replace(/\s+/g,' ').trim();$('vtx').textContent=txt;const pr=parse(txt);$('vpar').textContent=pr.length?pr.map(x=>x.c+' · '+fmt(x.m)+' · '+TIPO[x.t]+(x.q?' · '+x.q+(x.q.includes(' y ')?' te deben ':' te debe ')+fmt(x.d):'')).join('  |  '):(txt?'Falta el monto…':'')};
+   rec.onerror=e=>{err=e.error||'';if(err==='not-allowed'||err==='service-not-allowed')fail('No tengo permiso para el micrófono. Revisá que Siri y Dictado estén activados y que Safari pueda usar el micrófono (en Safari: “aA” › Ajustes del sitio web › Micrófono › Permitir).')};
+   rec.onend=()=>{if((st==='hold'||st==='lock')){pre=txt;fin='';setTimeout(()=>{try{rec.start()}catch(_){}},60)}else if(st==='finishing')finish()};
+   rec.start();
+   wd=setTimeout(()=>{if(!started&&st!=='idle')fail('El micrófono no arrancó. Tocá la X y probá de nuevo.')},4000)}catch(e){fail('No pude usar el micrófono acá.')}}
  function lock(){if(st!=='hold')return;st='lock';vb.classList.add('lock');vb.innerHTML=OKI;hint('Fijado. Hablá tranquilo y tocá ✓ cuando termines.')}
- function stopRec(){if(st!=='hold'&&st!=='lock')return;st='finishing';vb.classList.remove('on');$('vst').textContent='Procesando…';setTimeout(()=>{try{rec.stop()}catch(_){finish()}},1100);setTimeout(()=>{if(st==='finishing')finish()},3500)}
+ function stopRec(){if(st!=='hold'&&st!=='lock')return;st='finishing';vb.classList.remove('on');$('vst').textContent='Procesando…';setTimeout(()=>{try{rec.stop()}catch(_){finish()}},700);setTimeout(()=>{if(st==='finishing')finish()},2600)}
  function fail(m){try{rec&&rec.abort()}catch(_){}reset();show('No se pudo',m);hint('');$('vacts').classList.add('show')}
  function finish(){if(st==='idle')return;const t=txt.trim();reset();
   if(!t){show('No escuché nada','Probá de nuevo hablando cerca del micrófono.'+(err&&err!=='no-speech'?' ('+err+')':''));hint('');$('vacts').classList.add('show');return}
